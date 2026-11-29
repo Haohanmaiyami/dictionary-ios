@@ -14,11 +14,18 @@ struct DictionaryView: View {
     }
 
     @State private var selectedTab: Tab = .dictionary
+    @State private var isShowingSettings = false
+    @AppStorage(WenAppearance.themeKey) private var theme = 0
+    @AppStorage(WenAppearance.fontStepKey) private var fontStep = WenAppearance.defaultFontStep
+    /// The word opened from the «Слово дня» widget (wenapp://word?h=…).
+    @State private var linkedEntry: Entry?
+    @State private var linkedWordFailed = false
 
     var body: some View {
         TabView(selection: $selectedTab) {
             
-            DictionaryMainView(showHistory: { selectedTab = .history })
+            DictionaryMainView(showHistory: { selectedTab = .history },
+                               showSettings: { isShowingSettings = true })
                 .tabItem {
                     Label("Словарь", systemImage: "book")
                 }
@@ -42,7 +49,59 @@ struct DictionaryView: View {
                 }
                 .tag(Tab.history)
         }
+        // A new text size rebuilds the tabs so every font is made again;
+        // the sheets below sit outside and stay open.
+        .id(fontStep)
         .tint(Ink.cinnabar)
+        .preferredColorScheme(WenAppearance.scheme(for: theme))
+        .sheet(isPresented: $isShowingSettings) {
+            NavigationStack { SettingsView() }
+                .preferredColorScheme(WenAppearance.scheme(for: theme))
+        }
+        .onOpenURL { url in
+            guard let word = WenLink.word(from: url) else { return }
+            selectedTab = .dictionary
+            Task { await openLinkedWord(word) }
+        }
+        .sheet(item: $linkedEntry) { entry in
+            NavigationStack {
+                EntryDetailView(entry: entry)
+                    .toolbar {
+                        ToolbarItem(placement: .topBarLeading) {
+                            LinkedWordCloseButton()
+                        }
+                    }
+            }
+            .preferredColorScheme(WenAppearance.scheme(for: theme))
+        }
+        .alert("Не удалось открыть слово", isPresented: $linkedWordFailed) {
+            Button("ОК", role: .cancel) {}
+        } message: {
+            Text("Проверьте интернет и попробуйте ещё раз.")
+        }
+    }
+
+    @MainActor
+    private func openLinkedWord(_ word: String) async {
+        do {
+            let response = try await APIService.shared.search(query: word, limit: 10)
+            if let entry = response.results.first(where: { $0.hanzi == word }) ?? response.results.first {
+                linkedEntry = entry
+            } else {
+                linkedWordFailed = true
+            }
+        } catch {
+            linkedWordFailed = true
+        }
+    }
+}
+
+private struct LinkedWordCloseButton: View {
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        Button("Закрыть") { dismiss() }
+            .tint(Ink.cinnabar)
     }
 }
 

@@ -124,7 +124,7 @@ struct StrokeOrderSection: View {
                     canvas
                     VStack(alignment: .leading, spacing: 6) {
                         if let pinyin, !pinyin.isEmpty {
-                            Text(pinyin)
+                            PinyinText(pinyin)
                                 .font(InkFont.serif(pinyinSize, .semibold, italic: true, relativeTo: .title1))
                                 .foregroundStyle(Ink.ink)
                                 .lineLimit(4)

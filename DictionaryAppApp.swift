@@ -11,6 +11,7 @@ import SwiftUI
 struct DictionaryAppApp: App {
     init() {
         InkFont.registerBundledFonts()
+        ReviewPrompt.recordFirstLaunch()
     }
 
     var body: some Scene {

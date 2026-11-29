@@ -8,6 +8,7 @@
 
 import SwiftUI
 import UIKit
+import StoreKit
 
 struct EntryDetailView: View {
     let entry: Entry
@@ -19,6 +20,11 @@ struct EntryDetailView: View {
     @State private var isShowingReference = false
     @State private var referenceError: String?
     
+    @State private var shareItems: [Any]?
+    @State private var isShowingShare = false
+    @State private var isLessonMode = false
+    @Environment(\.requestReview) private var requestReview
+
     @ObservedObject private var favoritesStore = FavoritesStore.shared
 
     private var currentEntry: Entry {
@@ -103,7 +109,36 @@ struct EntryDetailView: View {
         .navigationTitle("Слово")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
-            ToolbarItem(placement: .topBarTrailing) {
+            ToolbarItemGroup(placement: .topBarTrailing) {
+                if let speakable = currentEntry.speakableText {
+                    SpeakButton(text: speakable, width: 36)
+                }
+                Menu {
+                    Button {
+                        shareCurrentEntry()
+                    } label: {
+                        Label("Поделиться", systemImage: "square.and.arrow.up")
+                    }
+                    Button {
+                        isLessonMode = true
+                    } label: {
+                        Label("Крупный режим", systemImage: "arrow.up.left.and.arrow.down.right")
+                    }
+                    Button {
+                        UIPasteboard.general.string = copyText(includeTranslation: false)
+                    } label: {
+                        Label("Копировать слово", systemImage: "doc.on.doc")
+                    }
+                    Button {
+                        UIPasteboard.general.string = copyText(includeTranslation: true)
+                    } label: {
+                        Label("Копировать слово и перевод", systemImage: "doc.on.doc.fill")
+                    }
+                } label: {
+                    Image(systemName: "ellipsis.circle")
+                        .foregroundStyle(Ink.ink)
+                }
+                .accessibilityLabel("Ещё")
                 Button {
                     favoritesStore.toggle(currentEntry)
                 } label: {
@@ -116,6 +151,21 @@ struct EntryDetailView: View {
         .task {
             HistoryStore.shared.add(entry)
             await loadFullEntry()
+        }
+        .task {
+            // A good moment to ask for a rating: the person is reading a word.
+            try? await Task.sleep(nanoseconds: 2_500_000_000)
+            if !Task.isCancelled, ReviewPrompt.shouldAsk() {
+                ReviewPrompt.markAsked()
+                requestReview()
+            }
+        }
+        .sheet(isPresented: $isShowingShare) {
+            ShareSheet(items: shareItems ?? [])
+                .presentationDetents([.medium, .large])
+        }
+        .fullScreenCover(isPresented: $isLessonMode) {
+            LessonModeView(entry: currentEntry)
         }
         .task(id: referenceRequest) {
             guard let target = referenceRequest else { return }
@@ -171,6 +221,35 @@ struct EntryDetailView: View {
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
+        .contextMenu {
+            Button {
+                UIPasteboard.general.string = currentEntry.displayHeadword
+            } label: {
+                Label("Копировать слово", systemImage: "doc.on.doc")
+            }
+            if let pinyin = currentEntry.displayPinyin, !pinyin.isEmpty {
+                Button {
+                    UIPasteboard.general.string = pinyin
+                } label: {
+                    Label("Копировать пиньинь", systemImage: "textformat")
+                }
+            }
+        }
+    }
+
+    private func shareCurrentEntry() {
+        var items: [Any] = [WordSharing.text(for: currentEntry)]
+        if let image = WordSharing.image(for: currentEntry) { items.append(image) }
+        shareItems = items
+        isShowingShare = true
+    }
+
+    private func copyText(includeTranslation: Bool) -> String {
+        var head = currentEntry.displayHeadword
+        if let pinyin = currentEntry.displayPinyin, !pinyin.isEmpty { head += " — " + pinyin }
+        guard includeTranslation else { return currentEntry.displayHeadword }
+        let gloss = WordSharing.gloss(of: currentEntry, limit: 600)
+        return gloss.isEmpty ? head : head + "\n" + gloss
     }
 
     private func loadFullEntry() async {
@@ -263,6 +342,13 @@ private struct DictionaryArticleRowView: View {
             }
         }
         .padding(.leading, CGFloat(row.indentation))
+        .contextMenu {
+            Button {
+                UIPasteboard.general.string = InkText.withoutDSLEscapes(row.numberPrefix + row.text)
+            } label: {
+                Label("Копировать", systemImage: "doc.on.doc")
+            }
+        }
     }
 }
 
