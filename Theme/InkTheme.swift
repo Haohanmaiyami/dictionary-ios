@@ -98,6 +98,7 @@ enum InkFont {
     /// Serif text that follows Dynamic Type (capped so layouts keep their shape).
     static func serif(_ size: CGFloat, _ weight: UIFont.Weight = .regular,
                       italic: Bool = false, relativeTo style: UIFont.TextStyle = .body) -> Font {
+        let size = size * WenAppearance.fontScale
         let scaled = min(UIFontMetrics(forTextStyle: style).scaledValue(for: size), size * 1.6)
         return Font(uiSerif(size: scaled, weight: weight, italic: italic) as CTFont)
     }
@@ -109,7 +110,7 @@ enum InkFont {
     }
 
     static func chinese(_ size: CGFloat, bold: Bool = true) -> Font {
-        Font(uiChinese(size: size, bold: bold) as CTFont)
+        Font(uiChinese(size: size * WenAppearance.fontScale, bold: bold) as CTFont)
     }
 
     /// Text that mixes Russian or pinyin with Chinese: Chinese characters get
@@ -130,6 +131,7 @@ enum InkFont {
                            relativeTo style: UIFont.TextStyle = .body) {
         let scalars = Array(text.unicodeScalars)
         guard offset >= 0, length > 0, offset + length <= scalars.count else { return }
+        let size = size * WenAppearance.fontScale
         let scaled = min(UIFontMetrics(forTextStyle: style).scaledValue(for: size), size * 1.6)
         let latin = Font(uiSerif(size: scaled, weight: weight, italic: italic) as CTFont)
         let chineseFont = Font(uiChinese(size: scaled,

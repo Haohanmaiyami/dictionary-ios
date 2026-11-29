@@ -23,7 +23,32 @@
 		BDF5F3532F6B9A7000EB7500 /* AIModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = BDF5F3522F6B9A7000EB7500 /* AIModels.swift */; };
 		BF96A04230A40093004B0C64 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = BF96A04130A40093004B0C64 /* PrivacyInfo.xcprivacy */; };
 		CBB000000000000000000061 /* StrokeAssets in Resources */ = {isa = PBXBuildFile; fileRef = CBB000000000000000000062 /* StrokeAssets */; };
+		F13A00000000000000000101 /* WenWidgetExtension.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = F13A00000000000000000102 /* WenWidgetExtension.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 /* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		F13A00000000000000000103 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = BDF0F84D2F6A430600CAD578 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = F13A00000000000000000110;
+			remoteInfo = WenWidgetExtension;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		F13A00000000000000000104 /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				F13A00000000000000000101 /* WenWidgetExtension.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
 		BDA774742FAFFC37008A430A /* SavedEntry.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SavedEntry.swift; sourceTree = "<group>"; };
@@ -45,7 +70,18 @@
 		BDF5F3522F6B9A7000EB7500 /* AIModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AIModels.swift; sourceTree = "<group>"; };
 		BF96A04130A40093004B0C64 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		CBB000000000000000000062 /* StrokeAssets */ = {isa = PBXFileReference; lastKnownFileType = folder; path = StrokeAssets; sourceTree = "<group>"; };
+		F13A00000000000000000102 /* WenWidgetExtension.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = WenWidgetExtension.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
+
+/* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
+		F13A00000000000000000105 /* Exceptions for "WenWidget" folder in "WenWidgetExtension" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Info.plist,
+			);
+			target = F13A00000000000000000110 /* WenWidgetExtension */;
+		};
+/* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
 		BDA774762FAFFC76008A430A /* Stores */ = {
@@ -58,10 +94,35 @@
 			path = Theme;
 			sourceTree = "<group>";
 		};
+		F13A00000000000000000106 /* Features */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = Features;
+			sourceTree = "<group>";
+		};
+		F13A00000000000000000107 /* Shared */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = Shared;
+			sourceTree = "<group>";
+		};
+		F13A00000000000000000108 /* WenWidget */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				F13A00000000000000000105 /* Exceptions for "WenWidget" folder in "WenWidgetExtension" target */,
+			);
+			path = WenWidget;
+			sourceTree = "<group>";
+		};
 /* End PBXFileSystemSynchronizedRootGroup section */
 
 /* Begin PBXFrameworksBuildPhase section */
 		BDF0F8522F6A430600CAD578 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		F13A00000000000000000111 /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -77,6 +138,9 @@
 				BF96A04130A40093004B0C64 /* PrivacyInfo.xcprivacy */,
 				BDA774762FAFFC76008A430A /* Stores */,
 				BDC0FFEE00000000000000A1 /* Theme */,
+				F13A00000000000000000106 /* Features */,
+				F13A00000000000000000107 /* Shared */,
+				F13A00000000000000000108 /* WenWidget */,
 				BDCBE9442F9EE23F005E71DD /* DictionaryApp-Info.plist */,
 				BDCBE9422F8C2F10005E71DD /* README.md */,
 				CBB000000000000000000062 /* StrokeAssets */,
@@ -94,6 +158,7 @@
 			isa = PBXGroup;
 			children = (
 				BDF0F8552F6A430600CAD578 /* DictionaryApp.app */,
+				F13A00000000000000000102 /* WenWidgetExtension.appex */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -148,14 +213,18 @@
 				BDF0F8512F6A430600CAD578 /* Sources */,
 				BDF0F8522F6A430600CAD578 /* Frameworks */,
 				BDF0F8532F6A430600CAD578 /* Resources */,
+				F13A00000000000000000104 /* Embed Foundation Extensions */,
 			);
 			buildRules = (
 			);
 			dependencies = (
+				F13A00000000000000000114 /* PBXTargetDependency */,
 			);
 			fileSystemSynchronizedGroups = (
 				BDA774762FAFFC76008A430A /* Stores */,
 				BDC0FFEE00000000000000A1 /* Theme */,
+				F13A00000000000000000106 /* Features */,
+				F13A00000000000000000107 /* Shared */,
 			);
 			name = DictionaryApp;
 			packageProductDependencies = (
@@ -163,6 +232,29 @@
 			productName = DictionaryApp;
 			productReference = BDF0F8552F6A430600CAD578 /* DictionaryApp.app */;
 			productType = "com.apple.product-type.application";
+		};
+		F13A00000000000000000110 /* WenWidgetExtension */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = F13A00000000000000000120 /* Build configuration list for PBXNativeTarget "WenWidgetExtension" */;
+			buildPhases = (
+				F13A00000000000000000112 /* Sources */,
+				F13A00000000000000000111 /* Frameworks */,
+				F13A00000000000000000113 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				F13A00000000000000000107 /* Shared */,
+				F13A00000000000000000108 /* WenWidget */,
+			);
+			name = WenWidgetExtension;
+			packageProductDependencies = (
+			);
+			productName = WenWidgetExtension;
+			productReference = F13A00000000000000000102 /* WenWidgetExtension.appex */;
+			productType = "com.apple.product-type.app-extension";
 		};
 /* End PBXNativeTarget section */
 
@@ -177,6 +269,9 @@
 					BDF0F8542F6A430600CAD578 = {
 						CreatedOnToolsVersion = 26.3;
 					};
+					F13A00000000000000000110 = {
+						CreatedOnToolsVersion = 26.3;
+					};
 				};
 			};
 			buildConfigurationList = BDF0F8502F6A430600CAD578 /* Build configuration list for PBXProject "DictionaryApp" */;
@@ -185,6 +280,7 @@
 			knownRegions = (
 				en,
 				Base,
+				ru,
 			);
 			mainGroup = BDF0F84C2F6A430600CAD578;
 			minimizedProjectReferenceProxies = 1;
@@ -194,6 +290,7 @@
 			projectRoot = "";
 			targets = (
 				BDF0F8542F6A430600CAD578 /* DictionaryApp */,
+				F13A00000000000000000110 /* WenWidgetExtension */,
 			);
 		};
 /* End PBXProject section */
@@ -206,6 +303,13 @@
 				BF96A04230A40093004B0C64 /* PrivacyInfo.xcprivacy in Resources */,
 				CBB000000000000000000061 /* StrokeAssets in Resources */,
 				BDF0F85D2F6A430800CAD578 /* Assets.xcassets in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		F13A00000000000000000113 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -232,7 +336,22 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		F13A00000000000000000112 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		F13A00000000000000000114 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = F13A00000000000000000110 /* WenWidgetExtension */;
+			targetProxy = F13A00000000000000000103 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
 
 /* Begin XCBuildConfiguration section */
 		BDF0F85E2F6A430800CAD578 /* Debug */ = {
@@ -360,12 +479,12 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 6;
+				CURRENT_PROJECT_VERSION = 7;
 				DEVELOPMENT_TEAM = 275PHVN34L;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = "DictionaryApp-Info.plist";
-				INFOPLIST_KEY_CFBundleDisplayName = "Вэнь";
+				INFOPLIST_KEY_CFBundleDisplayName = Wen;
 				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
@@ -377,7 +496,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.2;
+				MARKETING_VERSION = 1.3;
 				PRODUCT_BUNDLE_IDENTIFIER = com.aiankharitonov.cnbridge.dictionary;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				STRING_CATALOG_GENERATE_SYMBOLS = YES;
@@ -400,12 +519,12 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 6;
+				CURRENT_PROJECT_VERSION = 7;
 				DEVELOPMENT_TEAM = 275PHVN34L;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = "DictionaryApp-Info.plist";
-				INFOPLIST_KEY_CFBundleDisplayName = "Вэнь";
+				INFOPLIST_KEY_CFBundleDisplayName = Wen;
 				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
@@ -417,7 +536,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.2;
+				MARKETING_VERSION = 1.3;
 				PRODUCT_BUNDLE_IDENTIFIER = com.aiankharitonov.cnbridge.dictionary;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				STRING_CATALOG_GENERATE_SYMBOLS = YES;
@@ -427,6 +546,66 @@
 				SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD = NO;
 				SWIFT_APPROACHABLE_CONCURRENCY = YES;
 				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Release;
+		};
+		F13A00000000000000000121 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 7;
+				DEVELOPMENT_TEAM = 275PHVN34L;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = WenWidget/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = Wen;
+				INFOPLIST_KEY_NSHumanReadableCopyright = "";
+				IPHONEOS_DEPLOYMENT_TARGET = 16.6;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.3;
+				PRODUCT_BUNDLE_IDENTIFIER = com.aiankharitonov.cnbridge.dictionary.WenWidget;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+		F13A00000000000000000122 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 7;
+				DEVELOPMENT_TEAM = 275PHVN34L;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = WenWidget/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = Wen;
+				INFOPLIST_KEY_NSHumanReadableCopyright = "";
+				IPHONEOS_DEPLOYMENT_TARGET = 16.6;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.3;
+				PRODUCT_BUNDLE_IDENTIFIER = com.aiankharitonov.cnbridge.dictionary.WenWidget;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
 				SWIFT_VERSION = 5.0;
@@ -451,6 +630,15 @@
 			buildConfigurations = (
 				BDF0F8612F6A430800CAD578 /* Debug */,
 				BDF0F8622F6A430800CAD578 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		F13A00000000000000000120 /* Build configuration list for PBXNativeTarget "WenWidgetExtension" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				F13A00000000000000000121 /* Debug */,
+				F13A00000000000000000122 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;

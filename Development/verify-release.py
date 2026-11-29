@@ -12,9 +12,9 @@ import subprocess
 
 ROOT = Path(__file__).resolve().parent.parent
 BUNDLE_ID = "com.aiankharitonov.cnbridge.dictionary"
-DISPLAY_NAME = "Вэнь"
-MARKETING_VERSION = "1.2"
-BUILD_VERSION = "6"
+DISPLAY_NAME = "Wen"
+MARKETING_VERSION = "1.3"
+BUILD_VERSION = "7"
 API_URL = "https://31.129.45.131"
 
 

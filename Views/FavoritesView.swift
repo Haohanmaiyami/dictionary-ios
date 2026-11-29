@@ -10,12 +10,36 @@ import UIKit
 
 struct FavoritesView: View {
     @ObservedObject private var store = FavoritesStore.shared
+    @State private var exportFile: ExportFile?
+    @State private var exportFailed = false
 
     var body: some View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
-                    InkScreenHeader(label: "收藏")
+                    InkScreenHeader(label: "收藏") {
+                        if !store.items.isEmpty {
+                            Menu {
+                                Button {
+                                    export(.csv)
+                                } label: {
+                                    Label("Таблица CSV (Excel)", systemImage: "tablecells")
+                                }
+                                Button {
+                                    export(.anki)
+                                } label: {
+                                    Label("Для Anki (TXT)", systemImage: "rectangle.stack")
+                                }
+                            } label: {
+                                Image(systemName: "square.and.arrow.up")
+                                    .font(.system(size: 20))
+                                    .foregroundStyle(Ink.ink)
+                                    .frame(width: 44, height: 44)
+                                    .contentShape(Rectangle())
+                            }
+                            .accessibilityLabel("Экспорт избранного")
+                        }
+                    }
                     InkLargeTitle(text: "Избранное")
                         .padding(.top, 2)
 
@@ -47,6 +71,21 @@ struct FavoritesView: View {
             .background(Ink.paper.ignoresSafeArea())
             .toolbar(.hidden, for: .navigationBar)
             .navigationTitle("Избранное")
+            .sheet(item: $exportFile) { file in
+                ShareSheet(items: [file.url])
+                    .presentationDetents([.medium, .large])
+            }
+            .alert("Не удалось создать файл", isPresented: $exportFailed) {
+                Button("ОК", role: .cancel) {}
+            }
+        }
+    }
+
+    private func export(_ format: FavoritesExport.Format) {
+        do {
+            exportFile = ExportFile(url: try FavoritesExport.makeFile(from: store.items, format: format))
+        } catch {
+            exportFailed = true
         }
     }
 

@@ -116,10 +116,18 @@ struct InkEntryRow: View {
     let pinyin: String?
     let translation: String
     let isRussianHeadword: Bool
+    let speakText: String?
+    private let copyWord: String
+    private let copyPinyin: String?
+    private let copyTranslation: String
     var highlight: String? = nil
     var isProminent = false
 
     init(entry: Entry, highlight: String? = nil, isProminent: Bool = false) {
+        speakText = entry.speakableText
+        copyWord = entry.displayHeadword
+        copyPinyin = entry.displayPinyin
+        copyTranslation = WordSharing.gloss(of: entry, limit: 600)
         headword = entry.displayHeadword
         pinyin = entry.displayPinyin
         translation = InkText.withoutDSLEscapes(entry.previewText)
@@ -132,41 +140,48 @@ struct InkEntryRow: View {
 
     var body: some View {
         HStack(spacing: 14) {
-            if isRussianHeadword {
-                VStack(alignment: .leading, spacing: 4) {
-                    Text(headword)
-                        .font(InkFont.serif(20, .semibold, relativeTo: .title3))
-                        .foregroundStyle(Ink.ink)
-                        .lineLimit(2)
-                    Text(InkFont.mixed(translation, size: 15, relativeTo: .subheadline))
-                        .foregroundStyle(Ink.inkSecondary)
-                        .lineLimit(3)
-                        .truncationMode(.tail)
-                }
-                .frame(maxWidth: .infinity, alignment: .leading)
-            } else {
-                Text(headword)
-                    .font(InkFont.chinese(isLong ? 18 : (isProminent ? 32 : 26)))
-                    .foregroundStyle(Ink.ink)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.6)
-                    .truncationMode(.tail)
-                    .frame(width: isLong ? 118 : 84, alignment: .leading)
-
-                VStack(alignment: .leading, spacing: 2) {
-                    if let pinyin, !pinyin.isEmpty {
-                        Text(pinyin)
-                            .font(InkFont.serif(16, .medium, italic: true))
-                            .foregroundStyle(Ink.muted)
-                            .lineLimit(1)
+            HStack(spacing: 14) {
+                if isRussianHeadword {
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text(headword)
+                            .font(InkFont.serif(20, .semibold, relativeTo: .title3))
+                            .foregroundStyle(Ink.ink)
+                            .lineLimit(2)
+                        Text(InkFont.mixed(translation, size: 15, relativeTo: .subheadline))
+                            .foregroundStyle(Ink.inkSecondary)
+                            .lineLimit(3)
+                            .truncationMode(.tail)
                     }
-                    Text(highlightedTranslation)
-                        .font(InkFont.serif(14.5, relativeTo: .subheadline))
-                        .foregroundStyle(Ink.inkSecondary)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                } else {
+                    Text(headword)
+                        .font(InkFont.chinese(isLong ? 18 : (isProminent ? 32 : 26)))
+                        .foregroundStyle(Ink.ink)
                         .lineLimit(1)
+                        .minimumScaleFactor(0.6)
                         .truncationMode(.tail)
+                        .frame(width: isLong ? 118 : 84, alignment: .leading)
+
+                    VStack(alignment: .leading, spacing: 2) {
+                        if let pinyin, !pinyin.isEmpty {
+                            PinyinText(pinyin)
+                                .font(InkFont.serif(16, .medium, italic: true))
+                                .foregroundStyle(Ink.muted)
+                                .lineLimit(1)
+                        }
+                        Text(highlightedTranslation)
+                            .font(InkFont.serif(14.5, relativeTo: .subheadline))
+                            .foregroundStyle(Ink.inkSecondary)
+                            .lineLimit(1)
+                            .truncationMode(.tail)
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
                 }
-                .frame(maxWidth: .infinity, alignment: .leading)
+            }
+            .accessibilityElement(children: .combine)
+
+            if let speakText {
+                SpeakButton(text: speakText, width: 40)
             }
 
             Image(systemName: "chevron.right")
@@ -190,7 +205,27 @@ struct InkEntryRow: View {
         }
         .padding(.horizontal, isProminent ? -12 : 0)
         .contentShape(Rectangle())
-        .accessibilityElement(children: .combine)
+        .contextMenu {
+            Button {
+                UIPasteboard.general.string = copyWord
+            } label: {
+                Label("Копировать слово", systemImage: "doc.on.doc")
+            }
+            if let copyPinyin, !copyPinyin.isEmpty {
+                Button {
+                    UIPasteboard.general.string = copyPinyin
+                } label: {
+                    Label("Копировать пиньинь", systemImage: "textformat")
+                }
+            }
+            if !copyTranslation.isEmpty {
+                Button {
+                    UIPasteboard.general.string = copyTranslation
+                } label: {
+                    Label("Копировать перевод", systemImage: "text.alignleft")
+                }
+            }
+        }
     }
 
     private var highlightedTranslation: AttributedString {

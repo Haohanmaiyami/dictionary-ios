@@ -11,6 +11,8 @@ import UIKit
 struct DictionaryMainView: View {
     /// Switches to the History tab («Вся история»).
     var showHistory: () -> Void = {}
+    /// Opens the settings sheet (kept in the root view so it survives a text size change).
+    var showSettings: () -> Void = {}
 
     @State private var query: String = ""
     @State private var results: [Entry] = []
@@ -41,7 +43,10 @@ struct DictionaryMainView: View {
                 ScrollView {
                     VStack(alignment: .leading, spacing: 0) {
                         InkScreenHeader(label: "汉俄词典") {
-                            InkInfoButton { isShowingPrivacy = true }
+                            HStack(spacing: 0) {
+                                InkSettingsButton { showSettings() }
+                                InkInfoButton { isShowingPrivacy = true }
+                            }
                         }
 
                         if showsHero {
@@ -103,6 +108,7 @@ struct DictionaryMainView: View {
             .sheet(isPresented: $isShowingPrivacy) {
                 NavigationStack { PrivacyDisclosureView() }
             }
+
         }
     }
 
@@ -232,6 +238,8 @@ struct DictionaryMainView: View {
             }
             .padding(.top, 10)
 
+            handwritingHint
+
             if history.items.isEmpty {
                 Text("Поиск слов и ИИ анализ")
                     .font(InkFont.serif(15, italic: true))
@@ -257,6 +265,27 @@ struct DictionaryMainView: View {
                 }
             }
         }
+    }
+
+    /// Many people do not know how to type a hanzi: the iOS handwriting keyboard does it.
+    private var handwritingHint: some View {
+        HStack(alignment: .top, spacing: 10) {
+            Image(systemName: "hand.draw")
+                .font(.system(size: 17))
+                .foregroundStyle(Ink.cinnabar)
+                .padding(.top, 1)
+                .accessibilityHidden(true)
+            Text("Не знаете, как набрать иероглиф? Включите китайскую клавиатуру «Рукописный ввод» и рисуйте его пальцем прямо в поиске. Как включить: Настройки → Поиск по рисунку.")
+                .font(InkFont.serif(13.5, relativeTo: .footnote))
+                .foregroundStyle(Ink.inkTertiary)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .padding(12)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(RoundedRectangle(cornerRadius: 14).fill(Ink.card))
+        .overlay(RoundedRectangle(cornerRadius: 14).stroke(Ink.lineSoft, lineWidth: 1))
+        .padding(.top, 12)
+        .accessibilityElement(children: .combine)
     }
 
     private func exampleChip(_ text: String) -> some View {

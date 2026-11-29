@@ -239,6 +239,10 @@ struct AIView: View {
                                 .transition(.opacity)
                         }
 
+                        if !resultIsCNMode, let speakable = SpeechService.speakableSentence(natural) {
+                            SpeakButton(text: speakable)
+                        }
+
                         Button {
                             UIPasteboard.general.string = natural
                             copiedNatural = true
@@ -265,7 +269,7 @@ struct AIView: View {
                         .fixedSize(horizontal: false, vertical: true)
 
                     if !resultIsCNMode, !pinyin.isEmpty {
-                        Text(formatPinyin(pinyin))
+                        PinyinText(formatPinyin(pinyin))
                             .font(InkFont.serif(14, italic: true, relativeTo: .subheadline))
                             .foregroundStyle(Ink.inkTertiary)
                             .textSelection(.enabled)
@@ -279,7 +283,7 @@ struct AIView: View {
             if !pinyin.isEmpty, resultIsCNMode || natural.isEmpty {
                 VStack(alignment: .leading, spacing: 6) {
                     cardLabel("Пиньинь")
-                    Text(formatPinyin(pinyin))
+                    PinyinText(formatPinyin(pinyin))
                         .font(InkFont.serif(14, italic: true, relativeTo: .subheadline))
                         .foregroundStyle(Ink.inkTertiary)
                         .textSelection(.enabled)
@@ -323,7 +327,7 @@ struct AIView: View {
 
                             VStack(alignment: .leading, spacing: 2) {
                                 if let pinyin = hit.pinyin, !pinyin.isEmpty {
-                                    Text(formatPinyin(pinyin))
+                                    PinyinText(formatPinyin(pinyin))
                                         .font(InkFont.serif(15, .medium, italic: true))
                                         .foregroundStyle(Ink.muted)
                                 }
@@ -335,6 +339,10 @@ struct AIView: View {
                                 }
                             }
                             .frame(maxWidth: .infinity, alignment: .leading)
+
+                            if let speakable = SpeechService.speakableWord(hit.hanzi) {
+                                SpeakButton(text: speakable, width: 40)
+                            }
                         }
                         .padding(.vertical, 10)
                         .overlay(alignment: .bottom) {
@@ -482,8 +490,10 @@ struct AIView: View {
         let requestIsCNMode = isCNMode
 
         isLoading = true
+        ReviewPrompt.isTranslating = true
         defer {
             isLoading = false
+            ReviewPrompt.isTranslating = false
         }
 
         error = nil
