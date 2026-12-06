@@ -4,6 +4,9 @@
 # Нужен вход в Apple ID в Xcode (Settings → Accounts) и сетевой доступ.
 set -euo pipefail
 cd "$(dirname "$0")/.."
+# xcodebuild живёт в Xcode.app, а не в Command Line Tools
+export DEVELOPER_DIR="${DEVELOPER_DIR:-/Applications/Xcode.app/Contents/Developer}"
+[ -x "$DEVELOPER_DIR/usr/bin/xcodebuild" ] || { echo "STOP: не найден Xcode в $DEVELOPER_DIR"; exit 1; }
 VERSION=$(grep -m1 'MARKETING_VERSION' DictionaryApp.xcodeproj/project.pbxproj | sed 's/[^0-9.]//g')
 BUILD=$(grep -m1 'CURRENT_PROJECT_VERSION' DictionaryApp.xcodeproj/project.pbxproj | sed 's/[^0-9]//g')
 echo "Версия $VERSION (сборка $BUILD), ветка $(git branch --show-current)"
