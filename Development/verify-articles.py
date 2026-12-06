@@ -219,6 +219,18 @@ struct ArticleChecks {
         }
         precondition(DictionaryArticleRenderer.color(.primary, scheme: .light) == Color.primary)
         precondition(DictionaryArticleRenderer.color(.primary, scheme: .dark) == Color.primary)
+        let glued = DictionaryArticleRow(level: 1, kind: .definition, number: nil, text: "домой и дом; 好吃 好",
+            references: [DictionaryReference(target: "дом", label: "дом"), DictionaryReference(target: "好", label: "好")],
+            isEmphasized: false)
+        let gluedRanges = DictionaryArticleRenderer.referenceRanges(in: glued)
+        precondition(gluedRanges.count == 2 && gluedRanges[0] != nil && gluedRanges[1] != nil)
+        precondition(String(glued.text[gluedRanges[0]!]) == "дом" && glued.text.distance(from: glued.text.startIndex, to: gluedRanges[0]!.lowerBound) == 8,
+            "A whole word must win over a fragment of a longer word")
+        precondition(glued.text.distance(from: glued.text.startIndex, to: gluedRanges[1]!.lowerBound) == 13,
+            "Chinese labels keep first-occurrence matching")
+        let fragmentOnly = DictionaryArticleRow(level: 1, kind: .definition, number: nil, text: "домой",
+            references: [DictionaryReference(target: "дом", label: "дом")], isEmphasized: false)
+        precondition(DictionaryArticleRenderer.referenceRanges(in: fragmentOnly)[0] != nil, "Fragment fallback must keep previous behavior")
         print("PASS: real attributed renderer preserves Unicode, repeated and split reference labels, italic/bold/underline, adaptive colors and unstyled number prefixes")
 
         let found = try await DictionaryReferenceResolver.resolve(target: " 妈屄 ") { query in

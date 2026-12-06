@@ -239,6 +239,26 @@ class APIService {
         return try JSONDecoder().decode(AITranslateRuToCnResponse.self, from: data)
     }
 
+    /// Cuts Chinese text into words for the tappable cards. Cheap and free:
+    /// the server does no AI work and no database lookup for it.
+    func segment(text: String) async throws -> [SegmentToken] {
+        let url = URL(string: "\(baseURL)/api/segment")!
+
+        var request = URLRequest(url: url)
+        request.httpMethod = "POST"
+        request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        request.timeoutInterval = 15
+
+        let limited = String(String.UnicodeScalarView(text.unicodeScalars.prefix(Self.maximumAITextLength)))
+        request.httpBody = try JSONEncoder().encode(SegmentRequest(text: limited))
+
+        let (data, response) = try await session.data(for: request)
+
+        try Self.validateDictionaryResponse(response)
+
+        return try JSONDecoder().decode(SegmentResponse.self, from: data).tokens
+    }
+
     func fetchEntry(id: Int) async throws -> Entry {
         let url = URL(string: "\(baseURL)/api/entry/\(id)")!
 

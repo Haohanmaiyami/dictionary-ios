@@ -18,6 +18,9 @@ struct AIView: View {
     @State private var dictionaryHits: [AIDictionaryHit] = []
     @State private var isShowingAIConsent = false
     @State private var isShowingPrivacy = false
+    /// The Chinese text the current result was made from (for the word-by-word card).
+    @State private var analyzedText = ""
+    @State private var cardWord: SelectedWord?
 
     private var hasResult: Bool {
         !natural.isEmpty || !pinyin.isEmpty || !keywords.isEmpty || !dictionaryHits.isEmpty
@@ -69,6 +72,9 @@ struct AIView: View {
             }
             .sheet(isPresented: $isShowingPrivacy) {
                 NavigationStack { PrivacyDisclosureView() }
+            }
+            .sheet(item: $cardWord) { word in
+                WordCardSheet(word: word)
             }
         }
     }
@@ -261,12 +267,15 @@ struct AIView: View {
                         .accessibilityLabel("Скопировать")
                     }
 
-                    Text(resultIsCNMode
-                         ? InkFont.mixed(natural, size: 20, weight: .medium, relativeTo: .title3)
-                         : InkFont.mixed(natural, size: 24, weight: .semibold, relativeTo: .title2))
-                        .foregroundStyle(Ink.ink)
-                        .textSelection(.enabled)
-                        .fixedSize(horizontal: false, vertical: true)
+                    if resultIsCNMode {
+                        Text(InkFont.mixed(natural, size: 20, weight: .medium, relativeTo: .title3))
+                            .foregroundStyle(Ink.ink)
+                            .textSelection(.enabled)
+                            .fixedSize(horizontal: false, vertical: true)
+                    } else {
+                        // Chinese translation: tap a word to see its card.
+                        TappableChineseText(text: natural, fontSize: 24, bold: true, showsPinyin: false)
+                    }
 
                     if !resultIsCNMode, !pinyin.isEmpty {
                         PinyinText(formatPinyin(pinyin))
@@ -275,6 +284,18 @@ struct AIView: View {
                             .textSelection(.enabled)
                             .fixedSize(horizontal: false, vertical: true)
                     }
+                }
+                .inkCard()
+            }
+
+            // WORDS: the Chinese text cut into tappable words
+            if resultIsCNMode, !analyzedText.isEmpty {
+                VStack(alignment: .leading, spacing: 8) {
+                    cardLabel("Разбор по словам")
+                    TappableChineseText(text: analyzedText, fontSize: 24, showsPinyin: true)
+                    Text("Нажмите на слово, чтобы увидеть перевод.")
+                        .font(InkFont.serif(12, italic: true, relativeTo: .caption1))
+                        .foregroundStyle(Ink.muted)
                 }
                 .inkCard()
             }
@@ -300,12 +321,18 @@ struct AIView: View {
                 ScrollView(.horizontal, showsIndicators: false) {
                     HStack(spacing: 8) {
                         ForEach(keywords, id: \.self) { word in
-                            Text(word)
-                                .font(InkFont.chinese(16))
-                                .foregroundStyle(Ink.ink)
-                                .padding(.horizontal, 13)
-                                .frame(height: 34)
-                                .overlay(Capsule().stroke(Ink.ink, lineWidth: 1))
+                            Button {
+                                cardWord = SelectedWord(text: word, pinyin: "")
+                            } label: {
+                                Text(word)
+                                    .font(InkFont.chinese(16))
+                                    .foregroundStyle(Ink.ink)
+                                    .padding(.horizontal, 13)
+                                    .frame(height: 34)
+                                    .overlay(Capsule().stroke(Ink.ink, lineWidth: 1))
+                                    .contentShape(Capsule())
+                            }
+                            .buttonStyle(.plain)
                         }
                     }
                     .padding(1)
@@ -523,6 +550,7 @@ struct AIView: View {
                 pinyin = response.pinyin
             }
             resultIsCNMode = requestIsCNMode
+            analyzedText = trimmed
         } catch {
             self.errorKind = AIErrorKind(error)
             self.error = NetworkErrorPresentation.message(for: error)

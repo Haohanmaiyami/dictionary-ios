@@ -425,11 +425,43 @@ enum DictionaryArticleRenderer {
         return row.references.map { reference in
             let label = reference.label.isEmpty ? reference.target : reference.label
             let available = searchStart..<row.text.endIndex
-            let range = row.text.range(of: label, range: available) ??
+            // A whole word wins over a fragment of a longer word ("дом" must not
+            // attach to "домой"); the previous plain search remains the fallback.
+            let range = wholeWordRange(of: label, in: row.text, range: available) ??
+                row.text.range(of: label, range: available) ??
+                wholeWordRange(of: reference.target, in: row.text, range: available) ??
                 row.text.range(of: reference.target, range: available)
             if let range { searchStart = range.upperBound }
             return range
         }
+    }
+
+    /// First occurrence of `needle` that is not glued to neighbouring letters or digits.
+    /// Chinese characters have no spaces between words, so they never count as glue.
+    static func wholeWordRange(of needle: String, in text: String, range: Range<String.Index>) -> Range<String.Index>? {
+        guard !needle.isEmpty else { return nil }
+        var from = range.lowerBound
+        while from < range.upperBound,
+              let found = text.range(of: needle, range: from..<range.upperBound) {
+            let leftOK = found.lowerBound == text.startIndex || !isGlue(needle.first, text[text.index(before: found.lowerBound)])
+            let rightOK = found.upperBound == text.endIndex || !isGlue(needle.last, text[found.upperBound])
+            if leftOK && rightOK { return found }
+            from = text.index(after: found.lowerBound)
+        }
+        return nil
+    }
+
+    private static func isGlue(_ edge: Character?, _ neighbour: Character) -> Bool {
+        guard let edge, isWordCharacter(edge) else { return false }
+        return isWordCharacter(neighbour)
+    }
+
+    private static func isWordCharacter(_ character: Character) -> Bool {
+        guard character.isLetter || character.isNumber else { return false }
+        guard let value = character.unicodeScalars.first?.value else { return false }
+        let isIdeograph = (0x3400...0x4DBF).contains(value) || (0x4E00...0x9FFF).contains(value)
+            || (0x20000...0x2FFFF).contains(value) || (0xF900...0xFAFF).contains(value)
+        return !isIdeograph
     }
 
     static func color(_ color: DictionaryInlineColor, scheme: ColorScheme) -> Color {
