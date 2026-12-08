@@ -7,7 +7,6 @@ struct AIView: View {
     @State private var text: String = ""
     @State private var natural: String = ""
     @State private var pinyin: String = ""
-    @State private var keywords: [String] = []
     @State private var isLoading = false
     @State private var error: String?
     @State private var errorKind: AIErrorKind = .generic
@@ -20,10 +19,10 @@ struct AIView: View {
     @State private var isShowingPrivacy = false
     /// The Chinese text the current result was made from (for the word-by-word card).
     @State private var analyzedText = ""
-    @State private var cardWord: SelectedWord?
+    @State private var wordsSegmented = false
 
     private var hasResult: Bool {
-        !natural.isEmpty || !pinyin.isEmpty || !keywords.isEmpty || !dictionaryHits.isEmpty
+        !natural.isEmpty || !pinyin.isEmpty || !dictionaryHits.isEmpty
     }
 
     private var characterCount: Int { text.unicodeScalars.count }
@@ -72,9 +71,6 @@ struct AIView: View {
             }
             .sheet(isPresented: $isShowingPrivacy) {
                 NavigationStack { PrivacyDisclosureView() }
-            }
-            .sheet(item: $cardWord) { word in
-                WordCardSheet(word: word)
             }
         }
     }
@@ -214,7 +210,7 @@ struct AIView: View {
             VStack(alignment: .leading, spacing: 6) {
                 cardLabel("Что вы получите")
                 Text(isCNMode
-                     ? "Естественный перевод, пиньинь, ключевые слова и найденные в словаре слова."
+                     ? "Естественный перевод, разбор по словам с пиньинем и слова, найденные в словаре."
                      : "Перевод на китайский с пиньинем.")
                     .font(InkFont.serif(14, relativeTo: .subheadline))
                     .foregroundStyle(Ink.inkSecondary)
@@ -292,7 +288,7 @@ struct AIView: View {
             if resultIsCNMode, !analyzedText.isEmpty {
                 VStack(alignment: .leading, spacing: 8) {
                     cardLabel("Разбор по словам")
-                    TappableChineseText(text: analyzedText, fontSize: 24, showsPinyin: true)
+                    TappableChineseText(text: analyzedText, fontSize: 24, showsPinyin: true) { wordsSegmented = $0 }
                     Text("Нажмите на слово, чтобы увидеть перевод.")
                         .font(InkFont.serif(12, italic: true, relativeTo: .caption1))
                         .foregroundStyle(Ink.muted)
@@ -301,7 +297,7 @@ struct AIView: View {
             }
 
             // PINYIN
-            if !pinyin.isEmpty, resultIsCNMode || natural.isEmpty {
+            if !pinyin.isEmpty, natural.isEmpty || (resultIsCNMode && !wordsSegmented) {
                 VStack(alignment: .leading, spacing: 6) {
                     cardLabel("Пиньинь")
                     PinyinText(formatPinyin(pinyin))
@@ -313,35 +309,9 @@ struct AIView: View {
                 .inkCard()
             }
 
-            // KEYWORDS (AI)
-            if !keywords.isEmpty {
-                InkSectionLabel(title: "Ключевые слова")
-                    .padding(.top, 8)
-
-                ScrollView(.horizontal, showsIndicators: false) {
-                    HStack(spacing: 8) {
-                        ForEach(keywords, id: \.self) { word in
-                            Button {
-                                cardWord = SelectedWord(text: word, pinyin: "")
-                            } label: {
-                                Text(word)
-                                    .font(InkFont.chinese(16))
-                                    .foregroundStyle(Ink.ink)
-                                    .padding(.horizontal, 13)
-                                    .frame(height: 34)
-                                    .overlay(Capsule().stroke(Ink.ink, lineWidth: 1))
-                                    .contentShape(Capsule())
-                            }
-                            .buttonStyle(.plain)
-                        }
-                    }
-                    .padding(1)
-                }
-            }
-
             // DICTIONARY HITS
             if !dictionaryHits.isEmpty {
-                InkSectionLabel(title: "Словарь")
+                InkSectionLabel(title: "Найдено в словаре")
                     .padding(.top, 8)
 
                 VStack(spacing: 0) {
@@ -528,7 +498,6 @@ struct AIView: View {
 
         natural = ""
         pinyin = ""
-        keywords = []
         dictionaryHits = []
 
         do {
@@ -539,7 +508,6 @@ struct AIView: View {
 
                 natural = response.natural
                 pinyin = response.pinyin
-                keywords = response.keywords
                 dictionaryHits = response.dictionaryHits
             } else {
                 let response = try await APIService.shared.translateRuToCn(

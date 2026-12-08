@@ -14,6 +14,8 @@ struct TappableChineseText: View {
     var fontSize: CGFloat = 22
     var bold = false
     var showsPinyin = true
+    /// Called with true once the text is cut into words, false while it is not.
+    var onSegmented: ((Bool) -> Void)? = nil
 
     @State private var tokens: [SegmentToken]?
     @State private var selected: SelectedWord?
@@ -78,12 +80,14 @@ struct TappableChineseText: View {
 
     private func load() async {
         tokens = nil
+        onSegmented?(false)
         guard text.unicodeScalars.contains(where: { $0.properties.isIdeographic }) else { return }
         do {
             let result = try await APIService.shared.segment(text: text)
             // The pieces must rebuild the text exactly; otherwise keep the plain text.
             guard !Task.isCancelled, result.map(\.text).joined() == text else { return }
             tokens = result
+            onSegmented?(true)
         } catch {
             // Keep the plain text: the cut is an extra, not a requirement.
         }
