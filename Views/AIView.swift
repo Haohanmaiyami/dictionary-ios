@@ -20,6 +20,8 @@ struct AIView: View {
     /// The Chinese text the current result was made from (for the word-by-word card).
     @State private var analyzedText = ""
     @State private var wordsSegmented = false
+    @State private var isShowingScanner = false
+    @ObservedObject private var scanInbox = ScanInbox.shared
 
     private var hasResult: Bool {
         !natural.isEmpty || !pinyin.isEmpty || !dictionaryHits.isEmpty
@@ -72,6 +74,13 @@ struct AIView: View {
             .sheet(isPresented: $isShowingPrivacy) {
                 NavigationStack { PrivacyDisclosureView() }
             }
+            .fullScreenCover(isPresented: $isShowingScanner) {
+                ScannerView { text in
+                    ScanInbox.shared.textForAI = text
+                }
+            }
+            .onAppear { takeScannedText() }
+            .onChange(of: scanInbox.textForAI) { _ in takeScannedText() }
         }
     }
 
@@ -127,8 +136,11 @@ struct AIView: View {
                 }
             }
 
-            HStack {
-                Text("До 1000 символов за один перевод")
+            HStack(spacing: 8) {
+                if isCNMode {
+                    scanButton
+                }
+                Text(isCNMode ? "До 1000 символов" : "До 1000 символов за один перевод")
                 Spacer(minLength: 8)
                 Text(verbatim: "\(characterCount) / \(APIService.maximumAITextLength)")
                     .monospacedDigit()
@@ -141,6 +153,35 @@ struct AIView: View {
         .padding(.vertical, 10)
         .background(RoundedRectangle(cornerRadius: 18).fill(Ink.card))
         .overlay(RoundedRectangle(cornerRadius: 18).stroke(Ink.line, lineWidth: 1))
+    }
+
+    private var scanButton: some View {
+        Button {
+            hideKeyboard()
+            isShowingScanner = true
+        } label: {
+            HStack(spacing: 6) {
+                Image(systemName: "camera")
+                Text("Камера")
+            }
+            .font(InkFont.serif(14, .medium, relativeTo: .subheadline))
+            .foregroundStyle(Ink.cinnabar)
+            .padding(.horizontal, 14)
+            .frame(minHeight: 44)
+            .overlay(Capsule().stroke(Ink.cinnabar, lineWidth: 1))
+            .contentShape(Capsule())
+        }
+        .buttonStyle(.plain)
+        .disabled(isLoading)
+        .accessibilityLabel("Сканировать текст камерой")
+    }
+
+    /// Takes the text the camera read: Chinese mode, text in the field, ready to translate.
+    private func takeScannedText() {
+        guard let scanned = scanInbox.textForAI else { return }
+        scanInbox.textForAI = nil
+        isCNMode = true
+        text = String(scanned.unicodeScalars.prefix(APIService.maximumAITextLength))
     }
 
     private var translateButton: some View {

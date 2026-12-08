@@ -26,6 +26,9 @@ struct DictionaryMainView: View {
     /// An example chip sets the query first; the search starts once the change lands.
     @State private var pendingSearch: String?
 
+    @State private var isShowingScanner = false
+    @AppStorage("wen.scannerHintSeen") private var scannerHintSeen = false
+
     @ObservedObject private var history = HistoryStore.shared
     @FocusState private var isSearchFieldFocused: Bool
 
@@ -108,7 +111,11 @@ struct DictionaryMainView: View {
             .sheet(isPresented: $isShowingPrivacy) {
                 NavigationStack { PrivacyDisclosureView() }
             }
-
+            .fullScreenCover(isPresented: $isShowingScanner) {
+                ScannerView { text in
+                    ScanInbox.shared.textForAI = text
+                }
+            }
         }
     }
 
@@ -217,26 +224,59 @@ struct DictionaryMainView: View {
         }
     }
 
+    private var scanButton: some View {
+        Button {
+            scannerHintSeen = true
+            isShowingScanner = true
+        } label: {
+            Image(systemName: "camera")
+                .font(.system(size: 18, weight: .medium))
+                .foregroundStyle(Ink.cinnabar)
+                .frame(width: 44, height: 44)
+                .overlay(RoundedRectangle(cornerRadius: 12).stroke(Ink.cinnabar, lineWidth: 1))
+                .contentShape(RoundedRectangle(cornerRadius: 12))
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel("Сканировать текст камерой")
+    }
+
     private var home: some View {
         VStack(alignment: .leading, spacing: 0) {
-            ScrollView(.horizontal, showsIndicators: false) {
-                HStack(spacing: 8) {
-                    Text("Например")
-                        .font(InkFont.serif(13, relativeTo: .footnote))
-                        .foregroundStyle(Ink.muted)
-                    ForEach(Self.examples, id: \.self) { example in
-                        Button {
-                            searchExample(example)
-                        } label: {
-                            exampleChip(example)
+            HStack(spacing: 12) {
+                ScrollView(.horizontal, showsIndicators: false) {
+                    HStack(spacing: 8) {
+                        Text("Например")
+                            .font(InkFont.serif(13, relativeTo: .footnote))
+                            .foregroundStyle(Ink.muted)
+                        ForEach(Self.examples, id: \.self) { example in
+                            Button {
+                                searchExample(example)
+                            } label: {
+                                exampleChip(example)
+                            }
+                            .buttonStyle(.plain)
+                            .accessibilityLabel("Найти «\(example)»")
                         }
-                        .buttonStyle(.plain)
-                        .accessibilityLabel("Найти «\(example)»")
                     }
+                    .padding(.vertical, 2)
                 }
-                .padding(.vertical, 2)
+
+                scanButton
             }
             .padding(.top, 10)
+
+            if !scannerHintSeen {
+                Button {
+                    scannerHintSeen = true
+                } label: {
+                    Text("Новое: сканируйте китайский текст камерой")
+                        .font(InkFont.serif(13, italic: true, relativeTo: .footnote))
+                        .foregroundStyle(Ink.cinnabar)
+                        .frame(maxWidth: .infinity, alignment: .trailing)
+                        .frame(minHeight: 32)
+                }
+                .buttonStyle(.plain)
+            }
 
             handwritingHint
 

@@ -20,6 +20,7 @@ struct DictionaryView: View {
     /// The word opened from the «Слово дня» widget (wenapp://word?h=…).
     @State private var linkedEntry: Entry?
     @State private var linkedWordFailed = false
+    @ObservedObject private var scanInbox = ScanInbox.shared
 
     var body: some View {
         TabView(selection: $selectedTab) {
@@ -57,6 +58,9 @@ struct DictionaryView: View {
         .sheet(isPresented: $isShowingSettings) {
             NavigationStack { SettingsView() }
                 .preferredColorScheme(WenAppearance.scheme(for: theme))
+        }
+        .onChange(of: scanInbox.textForAI) { text in
+            if text != nil { selectedTab = .ai }
         }
         .onOpenURL { url in
             guard let word = WenLink.word(from: url) else { return }
