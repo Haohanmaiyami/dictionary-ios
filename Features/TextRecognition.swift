@@ -123,7 +123,7 @@ enum ChineseText {
         return pieces.compactMap { piece in
             var text = piece.trimmingCharacters(in: sawForeign ? edges : bullets)
             // A dash between the Chinese and the Russian is read as the character 一.
-            if sawForeign, text.hasSuffix("一") {
+            if text.hasSuffix("一") {
                 let before = text.dropLast().unicodeScalars.last
                 if let before, ("0"..."9").contains(Character(before)) {
                     text = String(text.dropLast()).trimmingCharacters(in: edges)

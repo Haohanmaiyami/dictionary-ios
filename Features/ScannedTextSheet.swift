@@ -35,10 +35,29 @@ struct ScannedTextSheet: View {
                             .foregroundStyle(Ink.muted)
                     }
                     ForEach(Array(lines.enumerated()), id: \.offset) { _, line in
-                        TappableChineseText(text: line, fontSize: 30, showsPinyin: true)
+                        HStack(alignment: .top, spacing: 8) {
+                            TappableChineseText(text: line, fontSize: 30, showsPinyin: true)
+                            if lines.count > 1 {
+                                // One line of the block on its own.
+                                Button {
+                                    onTranslate(line)
+                                } label: {
+                                    Image(systemName: "sparkles")
+                                        .font(.system(size: 17, weight: .medium))
+                                        .foregroundStyle(Ink.cinnabar)
+                                        .frame(width: 44, height: 44)
+                                        .overlay(Circle().stroke(Ink.cinnabar, lineWidth: 1))
+                                        .contentShape(Circle())
+                                }
+                                .buttonStyle(.plain)
+                                .accessibilityLabel("Перевести эту строку в ИИ")
+                            }
+                        }
                     }
 
-                    Text("Нажмите на слово, чтобы увидеть перевод.")
+                    Text(lines.count > 1
+                         ? "Нажмите на слово, чтобы увидеть перевод, или на ✦ рядом со строкой, чтобы перевести только её."
+                         : "Нажмите на слово, чтобы увидеть перевод.")
                         .font(InkFont.serif(12, italic: true, relativeTo: .caption1))
                         .foregroundStyle(Ink.muted)
 
@@ -52,7 +71,7 @@ struct ScannedTextSheet: View {
                             UIPasteboard.general.string = lines.joined(separator: "\n")
                             copied = true
                         }
-                        actionButton(title: "В ИИ-перевод", systemImage: "sparkles") {
+                        actionButton(title: lines.count > 1 ? "Все строки в ИИ" : "В ИИ-перевод", systemImage: "sparkles") {
                             onTranslate(lines.joined(separator: "\n"))
                         }
                     }
