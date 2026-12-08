@@ -22,11 +22,21 @@ struct ScannedTextSheet: View {
     @Environment(\.dismiss) private var dismiss
     @State private var copied = false
 
+    /// Only the Chinese of the block, one line per row.
+    private var lines: [String] { ChineseText.lines(in: scanned.text) }
+
     var body: some View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 16) {
-                    TappableChineseText(text: scanned.text, fontSize: 30, showsPinyin: true)
+                    if lines.isEmpty {
+                        Text("Китайский текст не найден. Наведите камеру ближе.")
+                            .font(InkFont.serif(16, relativeTo: .body))
+                            .foregroundStyle(Ink.muted)
+                    }
+                    ForEach(Array(lines.enumerated()), id: \.offset) { _, line in
+                        TappableChineseText(text: line, fontSize: 30, showsPinyin: true)
+                    }
 
                     Text("Нажмите на слово, чтобы увидеть перевод.")
                         .font(InkFont.serif(12, italic: true, relativeTo: .caption1))
@@ -39,11 +49,11 @@ struct ScannedTextSheet: View {
                             title: copied ? "Скопировано" : "Скопировать",
                             systemImage: copied ? "checkmark" : "doc.on.doc"
                         ) {
-                            UIPasteboard.general.string = scanned.text
+                            UIPasteboard.general.string = lines.joined(separator: "\n")
                             copied = true
                         }
                         actionButton(title: "В ИИ-перевод", systemImage: "sparkles") {
-                            onTranslate(scanned.text)
+                            onTranslate(lines.joined(separator: "\n"))
                         }
                     }
                 }

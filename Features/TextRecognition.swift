@@ -26,7 +26,11 @@ enum TextRecognition {
             DispatchQueue.global(qos: .userInitiated).async {
                 let request = VNRecognizeTextRequest()
                 request.recognitionLevel = .accurate
-                request.recognitionLanguages = ["zh-Hans", "zh-Hant"]
+                // Russian and English are read too, so the Russian half of a line
+                // is not forced into Chinese-looking noise; it is dropped afterwards.
+                let supported = (try? request.supportedRecognitionLanguages()) ?? []
+                let wanted = ["zh-Hans", "zh-Hant", "ru-RU", "en-US"].filter { supported.contains($0) }
+                request.recognitionLanguages = wanted.isEmpty ? ["zh-Hans", "zh-Hant"] : wanted
                 request.usesLanguageCorrection = true
 
                 let handler = VNImageRequestHandler(cgImage: cgImage, orientation: orientation)
@@ -38,9 +42,10 @@ enum TextRecognition {
                 }
 
                 let lines = (request.results ?? []).compactMap { observation -> RecognizedLine? in
-                    guard let text = observation.topCandidates(1).first?.string,
-                          text.unicodeScalars.contains(where: { $0.properties.isIdeographic })
-                    else { return nil }
+                    guard let raw = observation.topCandidates(1).first?.string else { return nil }
+                    let pieces = ChineseText.segments(in: raw)
+                    guard !pieces.isEmpty else { return nil }
+                    let text = pieces.joined(separator: " ")
                     let b = observation.boundingBox
                     // Vision counts from the bottom-left corner; flip to the top-left.
                     let box = CGRect(x: b.minX, y: 1 - b.maxY, width: b.width, height: b.height)
@@ -76,5 +81,60 @@ extension CGImagePropertyOrientation {
         case .rightMirrored: self = .rightMirrored
         @unknown default: self = .up
         }
+    }
+}
+
+
+/// Keeps the Chinese in a scanned line and drops the rest (the Russian
+/// translation that often stands next to it, Latin letters, bullets).
+enum ChineseText {
+    private static let bullets = CharacterSet.whitespacesAndNewlines
+        .union(CharacterSet(charactersIn: "•·*-–—―_"))
+    private static let edges = bullets
+        .union(CharacterSet(charactersIn: "«»《》\"“”‘’()[]<>|/\\.,;:!?…。，、？！：；（）【】「」『』"))
+
+    private static func isForeignLetter(_ scalar: Unicode.Scalar) -> Bool {
+        scalar.properties.isAlphabetic && !scalar.properties.isIdeographic
+    }
+
+    private static func hasIdeograph(_ text: String) -> Bool {
+        text.unicodeScalars.contains { $0.properties.isIdeographic }
+    }
+
+    /// The Chinese pieces of one line, each trimmed. A line with no Chinese gives none.
+    static func segments(in line: String) -> [String] {
+        var pieces: [String] = []
+        var current = String.UnicodeScalarView()
+        var sawForeign = false
+
+        for scalar in line.unicodeScalars {
+            if isForeignLetter(scalar) {
+                sawForeign = true
+                if !current.isEmpty {
+                    pieces.append(String(current))
+                    current = String.UnicodeScalarView()
+                }
+            } else {
+                current.append(scalar)
+            }
+        }
+        if !current.isEmpty { pieces.append(String(current)) }
+
+        return pieces.compactMap { piece in
+            var text = piece.trimmingCharacters(in: sawForeign ? edges : bullets)
+            // A dash between the Chinese and the Russian is read as the character 一.
+            if sawForeign, text.hasSuffix("一") {
+                let before = text.dropLast().unicodeScalars.last
+                if let before, ("0"..."9").contains(Character(before)) {
+                    text = String(text.dropLast()).trimmingCharacters(in: edges)
+                }
+            }
+            return hasIdeograph(text) ? text : nil
+        }
+    }
+
+    /// The Chinese lines of a whole block of text.
+    static func lines(in block: String) -> [String] {
+        block.components(separatedBy: .newlines).flatMap { segments(in: $0) }
     }
 }

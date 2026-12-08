@@ -26,7 +26,7 @@ final class LiveScannerController: ObservableObject {
             if abs(a.point.y - b.point.y) > 12 { return a.point.y < b.point.y }
             return a.point.x < b.point.x
         }
-        return sorted.map(\.text).joined(separator: "\n")
+        return sorted.flatMap { ChineseText.lines(in: $0.text) }.joined(separator: "\n")
     }
 }
 
@@ -34,13 +34,21 @@ struct LiveTextScanner: UIViewControllerRepresentable {
     @ObservedObject var controller: LiveScannerController
     var onTapText: (String) -> Void
 
+    /// Chinese first; Russian and English are read as well so that they
+    /// are not mistaken for Chinese noise (the sheet shows the Chinese only).
+    static var languages: [String] {
+        let supported = DataScannerViewController.supportedTextRecognitionLanguages
+        let wanted = ["zh-Hans", "zh-Hant", "ru-RU", "en-US"].filter { supported.contains($0) }
+        return wanted.isEmpty ? ["zh-Hans", "zh-Hant"] : wanted
+    }
+
     static var isReady: Bool {
         DataScannerViewController.isSupported && DataScannerViewController.isAvailable
     }
 
     func makeUIViewController(context: Context) -> DataScannerViewController {
         let scanner = DataScannerViewController(
-            recognizedDataTypes: [.text(languages: ["zh-Hans", "zh-Hant"])],
+            recognizedDataTypes: [.text(languages: Self.languages)],
             qualityLevel: .accurate,
             recognizesMultipleItems: true,
             isHighFrameRateTrackingEnabled: false,
