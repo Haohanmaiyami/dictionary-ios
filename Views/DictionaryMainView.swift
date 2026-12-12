@@ -237,16 +237,12 @@ struct DictionaryMainView: View {
             hint16Seen = true
             isShowingRadicals = true
         } label: {
-            HStack(spacing: 8) {
-                Text("部")
-                    .font(InkFont.chinese(19))
-                Text("По ключу")
-                    .font(InkFont.serif(14, .medium, relativeTo: .footnote))
-            }
-            .foregroundStyle(Ink.cinnabar)
-            .frame(maxWidth: .infinity, minHeight: 44)
-            .overlay(RoundedRectangle(cornerRadius: 12).stroke(Ink.cinnabar, lineWidth: 1))
-            .contentShape(RoundedRectangle(cornerRadius: 12))
+            Text("部")
+                .font(InkFont.chinese(18))
+                .foregroundStyle(Ink.cinnabar)
+                .frame(width: 38, height: 38)
+                .overlay(RoundedRectangle(cornerRadius: 11).stroke(Ink.cinnabar, lineWidth: 1))
+                .contentShape(RoundedRectangle(cornerRadius: 11))
         }
         .buttonStyle(.plain)
         .accessibilityLabel("Найти иероглиф по ключу и числу черт")
@@ -258,16 +254,12 @@ struct DictionaryMainView: View {
             hint16Seen = true
             isShowingScanner = true
         } label: {
-            HStack(spacing: 8) {
-                Image(systemName: "camera")
-                    .font(.system(size: 17, weight: .medium))
-                Text("Сканировать")
-                    .font(InkFont.serif(14, .medium, relativeTo: .footnote))
-            }
-            .foregroundStyle(Ink.cinnabar)
-            .frame(maxWidth: .infinity, minHeight: 44)
-            .overlay(RoundedRectangle(cornerRadius: 12).stroke(Ink.cinnabar, lineWidth: 1))
-            .contentShape(RoundedRectangle(cornerRadius: 12))
+            Image(systemName: "camera")
+                .font(.system(size: 16, weight: .medium))
+                .foregroundStyle(Ink.cinnabar)
+                .frame(width: 38, height: 38)
+                .overlay(RoundedRectangle(cornerRadius: 11).stroke(Ink.cinnabar, lineWidth: 1))
+                .contentShape(RoundedRectangle(cornerRadius: 11))
         }
         .buttonStyle(.plain)
         .accessibilityLabel("Сканировать текст камерой")
@@ -275,17 +267,16 @@ struct DictionaryMainView: View {
 
     private var home: some View {
         VStack(alignment: .leading, spacing: 0) {
-            ViewThatFits(in: .horizontal) {
-                examplesRow
-                ScrollView(.horizontal, showsIndicators: false) { examplesRow }
-            }
-            .padding(.top, 10)
-
-            HStack(spacing: 10) {
+            HStack(spacing: 6) {
+                ViewThatFits(in: .horizontal) {
+                    examplesRow
+                    ScrollView(.horizontal, showsIndicators: false) { examplesRow }
+                }
+                Spacer(minLength: 0)
                 radicalButton
                 scanButton
             }
-            .padding(.top, 6)
+            .padding(.top, 10)
 
             if !hint16Seen {
                 Button {
@@ -330,9 +321,9 @@ struct DictionaryMainView: View {
     }
 
     private var examplesRow: some View {
-        HStack(spacing: 8) {
+        HStack(spacing: 6) {
             Text("Например")
-                .font(InkFont.serif(13, relativeTo: .footnote))
+                .font(InkFont.serif(12, relativeTo: .footnote))
                 .foregroundStyle(Ink.muted)
             ForEach(Self.examples, id: \.self) { example in
                 Button {
@@ -372,11 +363,11 @@ struct DictionaryMainView: View {
         let isChinese = text.range(of: "\\p{Han}", options: .regularExpression) != nil
         let isRussian = text.range(of: "[А-Яа-яЁё]", options: .regularExpression) != nil
         return Text(text)
-            .font(isChinese ? InkFont.chinese(16)
-                  : InkFont.serif(isRussian ? 14 : 17, .medium, italic: !isRussian))
+            .font(isChinese ? InkFont.chinese(15)
+                  : InkFont.serif(isRussian ? 13 : 15, .medium, italic: !isRussian))
             .foregroundStyle(Ink.ink)
-            .padding(.horizontal, 12)
-            .frame(height: 34)
+            .padding(.horizontal, 9)
+            .frame(height: 30)
             .background(Capsule().fill(Ink.card))
             .overlay(Capsule().stroke(Ink.line, lineWidth: 1))
             .padding(.vertical, 5)
