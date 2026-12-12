@@ -237,12 +237,16 @@ struct DictionaryMainView: View {
             hint16Seen = true
             isShowingRadicals = true
         } label: {
-            Text("部")
-                .font(InkFont.chinese(20))
-                .foregroundStyle(Ink.cinnabar)
-                .frame(width: 44, height: 44)
-                .overlay(RoundedRectangle(cornerRadius: 12).stroke(Ink.cinnabar, lineWidth: 1))
-                .contentShape(RoundedRectangle(cornerRadius: 12))
+            HStack(spacing: 8) {
+                Text("部")
+                    .font(InkFont.chinese(19))
+                Text("По ключу")
+                    .font(InkFont.serif(14, .medium, relativeTo: .footnote))
+            }
+            .foregroundStyle(Ink.cinnabar)
+            .frame(maxWidth: .infinity, minHeight: 44)
+            .overlay(RoundedRectangle(cornerRadius: 12).stroke(Ink.cinnabar, lineWidth: 1))
+            .contentShape(RoundedRectangle(cornerRadius: 12))
         }
         .buttonStyle(.plain)
         .accessibilityLabel("Найти иероглиф по ключу и числу черт")
@@ -254,12 +258,16 @@ struct DictionaryMainView: View {
             hint16Seen = true
             isShowingScanner = true
         } label: {
-            Image(systemName: "camera")
-                .font(.system(size: 18, weight: .medium))
-                .foregroundStyle(Ink.cinnabar)
-                .frame(width: 44, height: 44)
-                .overlay(RoundedRectangle(cornerRadius: 12).stroke(Ink.cinnabar, lineWidth: 1))
-                .contentShape(RoundedRectangle(cornerRadius: 12))
+            HStack(spacing: 8) {
+                Image(systemName: "camera")
+                    .font(.system(size: 17, weight: .medium))
+                Text("Сканировать")
+                    .font(InkFont.serif(14, .medium, relativeTo: .footnote))
+            }
+            .foregroundStyle(Ink.cinnabar)
+            .frame(maxWidth: .infinity, minHeight: 44)
+            .overlay(RoundedRectangle(cornerRadius: 12).stroke(Ink.cinnabar, lineWidth: 1))
+            .contentShape(RoundedRectangle(cornerRadius: 12))
         }
         .buttonStyle(.plain)
         .accessibilityLabel("Сканировать текст камерой")
@@ -267,31 +275,17 @@ struct DictionaryMainView: View {
 
     private var home: some View {
         VStack(alignment: .leading, spacing: 0) {
-            HStack(spacing: 12) {
-                ScrollView(.horizontal, showsIndicators: false) {
-                    HStack(spacing: 8) {
-                        Text("Например")
-                            .font(InkFont.serif(13, relativeTo: .footnote))
-                            .foregroundStyle(Ink.muted)
-                        ForEach(Self.examples, id: \.self) { example in
-                            Button {
-                                searchExample(example)
-                            } label: {
-                                exampleChip(example)
-                            }
-                            .buttonStyle(.plain)
-                            .accessibilityLabel("Найти «\(example)»")
-                        }
-                    }
-                    .padding(.vertical, 2)
-                }
-
-                HStack(spacing: 8) {
-                    radicalButton
-                    scanButton
-                }
+            ViewThatFits(in: .horizontal) {
+                examplesRow
+                ScrollView(.horizontal, showsIndicators: false) { examplesRow }
             }
             .padding(.top, 10)
+
+            HStack(spacing: 10) {
+                radicalButton
+                scanButton
+            }
+            .padding(.top, 6)
 
             if !hint16Seen {
                 Button {
@@ -335,6 +329,24 @@ struct DictionaryMainView: View {
         }
     }
 
+    private var examplesRow: some View {
+        HStack(spacing: 8) {
+            Text("Например")
+                .font(InkFont.serif(13, relativeTo: .footnote))
+                .foregroundStyle(Ink.muted)
+            ForEach(Self.examples, id: \.self) { example in
+                Button {
+                    searchExample(example)
+                } label: {
+                    exampleChip(example)
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("Найти «\(example)»")
+            }
+        }
+        .padding(.vertical, 2)
+    }
+
     /// Many people do not know how to type a hanzi: the iOS handwriting keyboard does it.
     private var handwritingHint: some View {
         HStack(alignment: .top, spacing: 10) {
@@ -343,7 +355,7 @@ struct DictionaryMainView: View {
                 .foregroundStyle(Ink.cinnabar)
                 .padding(.top, 1)
                 .accessibilityHidden(true)
-            Text("Не знаете, как набрать иероглиф? Найдите его по ключу или числу черт кнопкой 部 или включите китайскую клавиатуру «Рукописный ввод» и рисуйте его пальцем прямо в поиске. Как включить: Настройки → Поиск по рисунку.")
+            Text("Не знаете, как набрать иероглиф? Найдите его по ключу, отсканируйте камерой или нарисуйте пальцем: включите китайскую клавиатуру «Рукописный ввод» (Настройки → Поиск по рисунку).")
                 .font(InkFont.serif(13.5, relativeTo: .footnote))
                 .foregroundStyle(Ink.inkTertiary)
                 .fixedSize(horizontal: false, vertical: true)
