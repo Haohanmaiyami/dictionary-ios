@@ -10,7 +10,7 @@ export DEVELOPER_DIR="${DEVELOPER_DIR:-/Applications/Xcode.app/Contents/Develope
 VERSION=$(grep -m1 'MARKETING_VERSION' DictionaryApp.xcodeproj/project.pbxproj | sed 's/[^0-9.]//g')
 BUILD=$(grep -m1 'CURRENT_PROJECT_VERSION' DictionaryApp.xcodeproj/project.pbxproj | sed 's/[^0-9]//g')
 echo "Версия $VERSION (сборка $BUILD), ветка $(git branch --show-current)"
-[ "$VERSION" = "1.5" ] || { echo "STOP: ожидалась версия 1.5"; exit 1; }
+[ "$VERSION" = "1.6" ] || { echo "STOP: ожидалась версия 1.6"; exit 1; }
 [ -z "$(git status --porcelain --untracked-files=no)" ] || { echo "STOP: есть незакоммиченные изменения"; git status --short; exit 1; }
 ARCHIVE="$HOME/Desktop/Wen-$VERSION-$BUILD.xcarchive"
 OPTIONS="$(mktemp -t wen-export).plist"

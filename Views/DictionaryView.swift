@@ -170,6 +170,10 @@ struct PrivacyDisclosureView: View {
                     .font(InkFont.serif(15))
                     .foregroundStyle(Ink.inkSecondary)
                     .listRowBackground(Ink.card)
+                Text("Порядок черт и ключи иероглифов: Hanzi Writer и Make Me a Hanzi (Arphic Public License).")
+                    .font(InkFont.serif(15))
+                    .foregroundStyle(Ink.inkSecondary)
+                    .listRowBackground(Ink.card)
                 Link(destination: dictionarySourceURL) {
                     HStack {
                         Text("bkrs.info")

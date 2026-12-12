@@ -27,7 +27,11 @@ struct DictionaryMainView: View {
     @State private var pendingSearch: String?
 
     @State private var isShowingScanner = false
+    @State private var isShowingRadicals = false
     @AppStorage("wen.scannerHintSeen") private var scannerHintSeen = false
+    /// One-time hint about what 1.5 and 1.6 added (camera, search by radical).
+    @AppStorage("wen.hint16Seen") private var hint16Seen = false
+    @AppStorage(WenAppearance.themeKey) private var theme = 0
 
     @ObservedObject private var history = HistoryStore.shared
     @FocusState private var isSearchFieldFocused: Bool
@@ -115,6 +119,10 @@ struct DictionaryMainView: View {
                 ScannerView { text in
                     ScanInbox.shared.textForAI = text
                 }
+            }
+            .sheet(isPresented: $isShowingRadicals) {
+                RadicalSearchView()
+                    .preferredColorScheme(WenAppearance.scheme(for: theme))
             }
         }
     }
@@ -224,9 +232,26 @@ struct DictionaryMainView: View {
         }
     }
 
+    private var radicalButton: some View {
+        Button {
+            hint16Seen = true
+            isShowingRadicals = true
+        } label: {
+            Text("部")
+                .font(InkFont.chinese(20))
+                .foregroundStyle(Ink.cinnabar)
+                .frame(width: 44, height: 44)
+                .overlay(RoundedRectangle(cornerRadius: 12).stroke(Ink.cinnabar, lineWidth: 1))
+                .contentShape(RoundedRectangle(cornerRadius: 12))
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel("Найти иероглиф по ключу и числу черт")
+    }
+
     private var scanButton: some View {
         Button {
             scannerHintSeen = true
+            hint16Seen = true
             isShowingScanner = true
         } label: {
             Image(systemName: "camera")
@@ -261,15 +286,18 @@ struct DictionaryMainView: View {
                     .padding(.vertical, 2)
                 }
 
-                scanButton
+                HStack(spacing: 8) {
+                    radicalButton
+                    scanButton
+                }
             }
             .padding(.top, 10)
 
-            if !scannerHintSeen {
+            if !hint16Seen {
                 Button {
-                    scannerHintSeen = true
+                    hint16Seen = true
                 } label: {
-                    Text("Новое: сканируйте китайский текст камерой")
+                    Text("Новое: поиск по ключу (部) и сканирование камерой")
                         .font(InkFont.serif(13, italic: true, relativeTo: .footnote))
                         .foregroundStyle(Ink.cinnabar)
                         .frame(maxWidth: .infinity, alignment: .trailing)
@@ -315,7 +343,7 @@ struct DictionaryMainView: View {
                 .foregroundStyle(Ink.cinnabar)
                 .padding(.top, 1)
                 .accessibilityHidden(true)
-            Text("Не знаете, как набрать иероглиф? Включите китайскую клавиатуру «Рукописный ввод» и рисуйте его пальцем прямо в поиске. Как включить: Настройки → Поиск по рисунку.")
+            Text("Не знаете, как набрать иероглиф? Найдите его по ключу или числу черт кнопкой 部 или включите китайскую клавиатуру «Рукописный ввод» и рисуйте его пальцем прямо в поиске. Как включить: Настройки → Поиск по рисунку.")
                 .font(InkFont.serif(13.5, relativeTo: .footnote))
                 .foregroundStyle(Ink.inkTertiary)
                 .fixedSize(horizontal: false, vertical: true)
