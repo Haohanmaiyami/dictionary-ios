@@ -267,12 +267,11 @@ struct DictionaryMainView: View {
 
     private var home: some View {
         VStack(alignment: .leading, spacing: 0) {
-            HStack(spacing: 6) {
+            HStack(spacing: 10) {
                 ViewThatFits(in: .horizontal) {
                     examplesRow
                     ScrollView(.horizontal, showsIndicators: false) { examplesRow }
                 }
-                Spacer(minLength: 0)
                 radicalButton
                 scanButton
             }
@@ -321,7 +320,7 @@ struct DictionaryMainView: View {
     }
 
     private var examplesRow: some View {
-        HStack(spacing: 6) {
+        HStack(spacing: 8) {
             Text("Например")
                 .font(InkFont.serif(12, relativeTo: .footnote))
                 .foregroundStyle(Ink.muted)
@@ -368,6 +367,7 @@ struct DictionaryMainView: View {
             .foregroundStyle(Ink.ink)
             .padding(.horizontal, 9)
             .frame(height: 30)
+            .fixedSize()
             .background(Capsule().fill(Ink.card))
             .overlay(Capsule().stroke(Ink.line, lineWidth: 1))
             .padding(.vertical, 5)
